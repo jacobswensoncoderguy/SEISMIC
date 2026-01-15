@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTM FY27 Priority Alignment Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Core palette - refined corporate with strategic accent */
+            --bg-primary: #0D0F12;
+            --bg-secondary: #151820;
+            --bg-tertiary: #1C2028;
+            --bg-card: #1A1D24;
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-medium: rgba(255,255,255,0.12);
+            
+            --text-primary: #F4F5F7;
+            --text-secondary: #9CA3AF;
+            --text-muted: #6B7280;
+            
+            /* VCP Colors - distinct, executive-appropriate */
+            --vcp-1: #3B82F6; /* Meet Plan - Blue */
+            --vcp-2: #10B981; /* System Build - Emerald */
+            --vcp-3: #F59E0B; /* Customer Value - Amber */
+            --vcp-4: #8B5CF6; /* Best-in-Class - Purple */
+            
+            --vcp-1-soft: rgba(59, 130, 246, 0.15);
+            --vcp-2-soft: rgba(16, 185, 129, 0.15);
+            --vcp-3-soft: rgba(245, 158, 11, 0.15);
+            --vcp-4-soft: rgba(139, 92, 246, 0.15);
+            
+            /* Accent */
+            --accent: #3B82F6;
+            --accent-soft: rgba(59, 130, 246, 0.2);
+            
+            /* Alerts */
+            --high-alignment: #10B981;
+            --collaboration: #F59E0B;
+            
+            /* Typography */
+            --font-display: 'Fraunces', serif;
+            --font-body: 'DM Sans', sans-serif;
+            
+            /* Spacing */
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            
+            /* Radius */
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        /* Subtle grain texture */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: var(--space-xl);
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+            padding-bottom: var(--space-xl);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        
+        .header h1 {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: var(--space-sm);
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 700px;
+            margin: 0 auto var(--space-lg);
+        }
+        
+        /* Instructions panel */
+        .instructions {
+            background: linear-gradient(135deg, var(--accent-soft) 0%, transparent 100%);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .instructions h3 {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            margin-bottom: var(--space-sm);
+            color: var(--accent);
+        }
+        
+        .instructions p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* View Toggle */
+        .view-toggle {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .view-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-md);
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .view-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        .view-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        
+        /* VCP Legend */
+        .vcp-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .vcp-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            transition: all 0.2s ease;
+        }
+        
+        .vcp-card:hover {
+            border-color: var(--border-medium);
+            transform: translateY(-2px);
+        }
+        
+        .vcp-indicator {
+            width: 4px;
+            height: 100%;
+            min-height: 40px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+        
+        .vcp-1 .vcp-indicator { background: var(--vcp-1); }
+        .vcp-2 .vcp-indicator { background: var(--vcp-2); }
+        .vcp-3 .vcp-indicator { background: var(--vcp-3); }
+        .vcp-4 .vcp-indicator { background: var(--vcp-4); }
+        
+        .vcp-content {
+            flex: 1;
+        }
+        
+        .vcp-number {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .vcp-1 .vcp-number { color: var(--vcp-1); }
+        .vcp-2 .vcp-number { color: var(--vcp-2); }
+        .vcp-3 .vcp-number { color: var(--vcp-3); }
+        .vcp-4 .vcp-number { color: var(--vcp-4); }
+        
+        .vcp-title {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+        
+        /* Main Layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+        }
+        
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Input Section */
+        .input-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+        }
+        
+        .input-section h2 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        
+        /* Org Tabs */
+        .org-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-xs);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .org-tab {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .org-tab:hover {
+            color: var(--text-primary);
+            border-color: var(--border-medium);
+        }
+        
+        .org-tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        
+        .org-tab .count {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0 6px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 4px;
+        }
+        
+        /* Priority Form */
+        .priority-form {
+            display: none;
+        }
+        
+        .priority-form.active {
+            display: block;
+        }
+        
+        .priority-entry {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            margin-bottom: var(--space-md);
+            transition: all 0.2s ease;
+        }
+        
+        .priority-entry:hover {
+            border-color: var(--border-medium);
+        }
+        
+        .priority-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-md);
+        }
+        
+        .priority-number {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .remove-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+        }
+        
+        .remove-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #EF4444;
+        }
+        
+        .form-group {
+            margin-bottom: var(--space-md);
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-xs);
+        }
+        
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: var(--space-sm) var(--space-md);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        
+        .form-group input[type="text"]:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        /* VCP Checkboxes */
+        .vcp-checkboxes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+        }
+        
+        .vcp-checkbox {
+            position: relative;
+        }
+        
+        .vcp-checkbox input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .vcp-checkbox label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .vcp-checkbox label::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+        
+        .vcp-checkbox[data-vcp="1"] label::before { background: var(--vcp-1); }
+        .vcp-checkbox[data-vcp="2"] label::before { background: var(--vcp-2); }
+        .vcp-checkbox[data-vcp="3"] label::before { background: var(--vcp-3); }
+        .vcp-checkbox[data-vcp="4"] label::before { background: var(--vcp-4); }
+        
+        .vcp-checkbox input:checked + label {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+        
+        .vcp-checkbox[data-vcp="1"] input:checked + label { border-color: var(--vcp-1); background: var(--vcp-1-soft); }
+        .vcp-checkbox[data-vcp="2"] input:checked + label { border-color: var(--vcp-2); background: var(--vcp-2-soft); }
+        .vcp-checkbox[data-vcp="3"] input:checked + label { border-color: var(--vcp-3); background: var(--vcp-3-soft); }
+        .vcp-checkbox[data-vcp="4"] input:checked + label { border-color: var(--vcp-4); background: var(--vcp-4-soft); }
+        
+        /* Dependency Select */
+        .dependency-select {
+            display: flex;
+            gap: var(--space-sm);
+        }
+        
+        .dependency-option {
+            position: relative;
+        }
+        
+        .dependency-option input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .dependency-option label {
+            display: block;
+            padding: 6px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+        }
+        
+        .dependency-option input:checked + label {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+        
+        /* Add Priority Button */
+        .add-priority-btn {
+            width: 100%;
+            background: transparent;
+            border: 2px dashed var(--border-medium);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .add-priority-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+        
+        /* Alignment Section */
+        .alignment-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+        }
+        
+        .alignment-section h2 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        
+        /* Alerts Panel */
+        .alerts-panel {
+            margin-bottom: var(--space-lg);
+        }
+        
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-sm);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .alert-high {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .alert-collab {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .alert-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .alert-high .alert-icon { color: var(--high-alignment); }
+        .alert-collab .alert-icon { color: var(--collaboration); }
+        
+        .alert-content {
+            flex: 1;
+        }
+        
+        .alert-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .alert-high .alert-title { color: var(--high-alignment); }
+        .alert-collab .alert-title { color: var(--collaboration); }
+        
+        .alert-description {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        .alert-orgs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-xs);
+            margin-top: var(--space-sm);
+        }
+        
+        .alert-org-tag {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        
+        /* VCP Alignment View */
+        .vcp-alignment-view {
+            display: none;
+        }
+        
+        .vcp-alignment-view.active {
+            display: block;
+        }
+        
+        .vcp-group {
+            margin-bottom: var(--space-lg);
+        }
+        
+        .vcp-group-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-sm);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        
+        .vcp-group-indicator {
+            width: 4px;
+            height: 24px;
+            border-radius: 2px;
+        }
+        
+        .vcp-group[data-vcp="1"] .vcp-group-indicator { background: var(--vcp-1); }
+        .vcp-group[data-vcp="2"] .vcp-group-indicator { background: var(--vcp-2); }
+        .vcp-group[data-vcp="3"] .vcp-group-indicator { background: var(--vcp-3); }
+        .vcp-group[data-vcp="4"] .vcp-group-indicator { background: var(--vcp-4); }
+        
+        .vcp-group-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            flex: 1;
+        }
+        
+        .vcp-group-count {
+            background: var(--bg-tertiary);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        .priority-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            margin-bottom: var(--space-sm);
+            transition: all 0.2s ease;
+        }
+        
+        .priority-item:hover {
+            border-color: var(--border-medium);
+        }
+        
+        .priority-org-badge {
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+        
+        .priority-details {
+            flex: 1;
+        }
+        
+        .priority-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .priority-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        .priority-tags {
+            display: flex;
+            gap: var(--space-xs);
+            margin-top: var(--space-sm);
+        }
+        
+        .dependency-tag {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        
+        .dependency-tag.upstream {
+            background: rgba(139, 92, 246, 0.2);
+            color: #A78BFA;
+        }
+        
+        .dependency-tag.downstream {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60A5FA;
+        }
+        
+        .dependency-tag.shared {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34D399;
+        }
+        
+        /* Org-Centric View */
+        .org-alignment-view {
+            display: none;
+        }
+        
+        .org-alignment-view.active {
+            display: block;
+        }
+        
+        .org-group {
+            margin-bottom: var(--space-lg);
+        }
+        
+        .org-group-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-sm);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        
+        .org-group-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            flex: 1;
+        }
+        
+        .vcp-badges {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .vcp-mini-badge {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+        
+        .vcp-mini-badge[data-vcp="1"] { background: var(--vcp-1); }
+        .vcp-mini-badge[data-vcp="2"] { background: var(--vcp-2); }
+        .vcp-mini-badge[data-vcp="3"] { background: var(--vcp-3); }
+        .vcp-mini-badge[data-vcp="4"] { background: var(--vcp-4); }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: var(--space-2xl);
+            color: var(--text-muted);
+        }
+        
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: var(--space-md);
+            opacity: 0.5;
+        }
+        
+        .empty-state-title {
+            font-size: 1rem;
+            margin-bottom: var(--space-sm);
+            color: var(--text-secondary);
+        }
+        
+        .empty-state-desc {
+            font-size: 0.875rem;
+        }
+        
+        /* Export Button */
+        .export-section {
+            margin-top: var(--space-xl);
+            text-align: center;
+        }
+        
+        .export-btn {
+            background: var(--accent);
+            border: none;
+            color: white;
+            padding: var(--space-md) var(--space-xl);
+            border-radius: var(--radius-md);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-container {
+                padding: var(--space-md);
+            }
+            
+            .header h1 {
+                font-size: 1.75rem;
+            }
+            
+            .vcp-legend {
+                grid-template-columns: 1fr;
+            }
+            
+            .org-tabs {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <h1>GTM FY27 Priority Alignment Tool</h1>
+            <p class="subtitle">Cross-functional alignment accelerator for Value Creation Principles</p>
+        </header>
+        
+        <section class="instructions">
+            <h3>📋 How to Use This Tool</h3>
+            <p>Please enter your top FY27 priorities and map them to the Value Creation Principles. The system will automatically highlight overlaps, dependencies, and opportunities to align workflows, agreements, and SOPs across GTM teams.</p>
+        </section>
+        
+        <!-- VCP Legend -->
+        <section class="vcp-legend">
+            <div class="vcp-card vcp-1">
+                <div class="vcp-indicator"></div>
+                <div class="vcp-content">
+                    <div class="vcp-number">VCP 1</div>
+                    <div class="vcp-title">Meet our plan</div>
+                </div>
+            </div>
+            <div class="vcp-card vcp-2">
+                <div class="vcp-indicator"></div>
+                <div class="vcp-content">
+                    <div class="vcp-number">VCP 2</div>
+                    <div class="vcp-title">Build an end-to-end system for consistent, repeatable, predictable customer success</div>
+                </div>
+            </div>
+            <div class="vcp-card vcp-3">
+                <div class="vcp-indicator"></div>
+                <div class="vcp-content">
+                    <div class="vcp-number">VCP 3</div>
+                    <div class="vcp-title">Increase customer usage, use, and enjoyment by reducing friction and improving time-of-need value</div>
+                </div>
+            </div>
+            <div class="vcp-card vcp-4">
+                <div class="vcp-indicator"></div>
+                <div class="vcp-content">
+                    <div class="vcp-number">VCP 4</div>
+                    <div class="vcp-title">Be a best-in-class reference example for frontline, customer-facing employees</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- View Toggle -->
+        <div class="view-toggle">
+            <button class="view-btn active" data-view="vcp">VCP-Centric View</button>
+            <button class="view-btn" data-view="org">Org-Centric View</button>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Input Section -->
+            <section class="input-section">
+                <h2>Enter Priorities by Organization</h2>
+                
+                <div class="org-tabs">
+                    <button class="org-tab active" data-org="Sales">Sales <span class="count">0</span></button>
+                    <button class="org-tab" data-org="SDR / Marketing">SDR / Marketing <span class="count">0</span></button>
+                    <button class="org-tab" data-org="Customer Success">Customer Success <span class="count">0</span></button>
+                    <button class="org-tab" data-org="Professional Services">Professional Services <span class="count">0</span></button>
+                    <button class="org-tab" data-org="Product">Product <span class="count">0</span></button>
+                    <button class="org-tab" data-org="Product Marketing">Product Marketing <span class="count">0</span></button>
+                    <button class="org-tab" data-org="Enablement">Enablement <span class="count">0</span></button>
+                    <button class="org-tab" data-org="RevOps">RevOps <span class="count">0</span></button>
+                </div>
+                
+                <div id="priority-forms"></div>
+            </section>
+            
+            <!-- Alignment Section -->
+            <section class="alignment-section">
+                <h2>Alignment Analysis</h2>
+                
+                <div class="alerts-panel" id="alerts-panel"></div>
+                
+                <div class="vcp-alignment-view active" id="vcp-view"></div>
+                <div class="org-alignment-view" id="org-view"></div>
+            </section>
+        </div>
+        
+        <div class="export-section">
+            <button class="export-btn" onclick="exportData()">📊 Export Alignment Data (JSON)</button>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================
+        // GTM FY27 PRIORITY ALIGNMENT TOOL - CORE LOGIC
+        // =====================================================
+        
+        // Fixed GTM Organizations (do not modify these unless business requirement changes)
+        const ORGS = [
+            'Sales',
+            'SDR / Marketing', 
+            'Customer Success',
+            'Professional Services',
+            'Product',
+            'Product Marketing',
+            'Enablement',
+            'RevOps'
+        ];
+        
+        // Value Creation Principles (fixed anchors - modify text here if VCPs change)
+        const VCPS = {
+            1: 'Meet our plan',
+            2: 'Build an end-to-end system for consistent, repeatable, predictable customer success',
+            3: 'Increase customer usage, use, and enjoyment by reducing friction and improving time-of-need value',
+            4: 'Be a best-in-class reference example for frontline, customer-facing employees'
+        };
+        
+        // State management
+        let state = {
+            currentOrg: 'Sales',
+            currentView: 'vcp',
+            priorities: {} // Structure: { orgName: [{ id, name, description, vcps: [], dependency }] }
+        };
+        
+        // Initialize priorities for all orgs
+        ORGS.forEach(org => {
+            state.priorities[org] = [];
+        });
+        
+        // =====================================================
+        // INITIALIZATION
+        // =====================================================
+        
+        function init() {
+            renderPriorityForms();
+            setupEventListeners();
+            updateAlignmentView();
+            loadFromStorage();
+        }
+        
+        // =====================================================
+        // RENDERING FUNCTIONS
+        // =====================================================
+        
+        function renderPriorityForms() {
+            const container = document.getElementById('priority-forms');
+            container.innerHTML = '';
+            
+            ORGS.forEach(org => {
+                const form = document.createElement('div');
+                form.className = `priority-form ${org === state.currentOrg ? 'active' : ''}`;
+                form.dataset.org = org;
+                form.innerHTML = `
+                    <div class="priorities-list" data-org="${org}"></div>
+                    <button class="add-priority-btn" onclick="addPriority('${org}')">
+                        + Add Priority (${state.priorities[org].length}/5)
+                    </button>
+                `;
+                container.appendChild(form);
+            });
+            
+            // Render existing priorities
+            ORGS.forEach(org => {
+                renderOrgPriorities(org);
+            });
+        }
+        
+        function renderOrgPriorities(org) {
+            const list = document.querySelector(`.priorities-list[data-org="${org}"]`);
+            if (!list) return;
+            
+            list.innerHTML = '';
+            
+            state.priorities[org].forEach((priority, index) => {
+                const entry = document.createElement('div');
+                entry.className = 'priority-entry';
+                entry.innerHTML = `
+                    <div class="priority-header">
+                        <span class="priority-number">Priority ${index + 1}</span>
+                        <button class="remove-btn" onclick="removePriority('${org}', ${index})">×</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Priority Name *</label>
+                        <input type="text" 
+                               value="${escapeHtml(priority.name)}" 
+                               placeholder="e.g., Improve win rates in enterprise segment"
+                               onchange="updatePriority('${org}', ${index}, 'name', this.value)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Short Description (optional)</label>
+                        <textarea placeholder="Brief description of this priority..."
+                                  onchange="updatePriority('${org}', ${index}, 'description', this.value)">${escapeHtml(priority.description)}</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Map to VCPs *</label>
+                        <div class="vcp-checkboxes">
+                            ${Object.keys(VCPS).map(vcpId => `
+                                <div class="vcp-checkbox" data-vcp="${vcpId}">
+                                    <input type="checkbox" 
+                                           id="vcp-${org.replace(/\s|\//g, '')}-${index}-${vcpId}"
+                                           ${priority.vcps.includes(parseInt(vcpId)) ? 'checked' : ''}
+                                           onchange="toggleVcp('${org}', ${index}, ${vcpId})">
+                                    <label for="vcp-${org.replace(/\s|\//g, '')}-${index}-${vcpId}">VCP ${vcpId}</label>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Dependency Tag (optional)</label>
+                        <div class="dependency-select">
+                            ${['Upstream', 'Downstream', 'Shared'].map(dep => `
+                                <div class="dependency-option">
+                                    <input type="radio" 
+                                           name="dep-${org.replace(/\s|\//g, '')}-${index}"
+                                           id="dep-${org.replace(/\s|\//g, '')}-${index}-${dep.toLowerCase()}"
+                                           ${priority.dependency === dep.toLowerCase() ? 'checked' : ''}
+                                           onchange="updatePriority('${org}', ${index}, 'dependency', '${dep.toLowerCase()}')">
+                                    <label for="dep-${org.replace(/\s|\//g, '')}-${index}-${dep.toLowerCase()}">${dep}</label>
+                                </div>
+                            `).join('')}
+                            <div class="dependency-option">
+                                <input type="radio" 
+                                       name="dep-${org.replace(/\s|\//g, '')}-${index}"
+                                       id="dep-${org.replace(/\s|\//g, '')}-${index}-none"
+                                       ${!priority.dependency ? 'checked' : ''}
+                                       onchange="updatePriority('${org}', ${index}, 'dependency', '')">
+                                <label for="dep-${org.replace(/\s|\//g, '')}-${index}-none">None</label>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(entry);
+            });
+            
+            // Update count in tab
+            updateOrgCount(org);
+        }
+        
+        function updateOrgCount(org) {
+            const tab = document.querySelector(`.org-tab[data-org="${org}"]`);
+            if (tab) {
+                const count = state.priorities[org].length;
+                tab.querySelector('.count').textContent = count;
+            }
+            
+            // Update add button text
+            const btn = document.querySelector(`.priority-form[data-org="${org}"] .add-priority-btn`);
+            if (btn) {
+                const count = state.priorities[org].length;
+                btn.textContent = count >= 5 ? 'Maximum priorities reached' : `+ Add Priority (${count}/5)`;
+                btn.disabled = count >= 5;
+            }
+        }
+        
+        // =====================================================
+        // ALIGNMENT CALCULATION LOGIC
+        // =====================================================
+        
+        function calculateAlignment() {
+            const alignment = {
+                byVcp: {},
+                byOrg: {},
+                highAlignment: [],
+                collaborationZones: []
+            };
+            
+            // Group by VCP
+            Object.keys(VCPS).forEach(vcpId => {
+                alignment.byVcp[vcpId] = [];
+            });
+            
+            // Process all priorities
+            Object.entries(state.priorities).forEach(([org, priorities]) => {
+                alignment.byOrg[org] = priorities;
+                
+                priorities.forEach(priority => {
+                    if (priority.name && priority.vcps.length > 0) {
+                        priority.vcps.forEach(vcpId => {
+                            alignment.byVcp[vcpId].push({
+                                ...priority,
+                                org: org
+                            });
+                        });
+                    }
+                });
+            });
+            
+            // Detect high alignment (2+ orgs with same VCP AND dependency tags)
+            Object.entries(alignment.byVcp).forEach(([vcpId, priorities]) => {
+                const orgGroups = {};
+                priorities.forEach(p => {
+                    if (!orgGroups[p.org]) orgGroups[p.org] = [];
+                    orgGroups[p.org].push(p);
+                });
+                
+                const orgsWithVcp = Object.keys(orgGroups);
+                if (orgsWithVcp.length >= 2) {
+                    // Check if any have dependency tags
+                    const withDependencies = priorities.filter(p => p.dependency);
+                    if (withDependencies.length > 0) {
+                        alignment.highAlignment.push({
+                            vcpId: vcpId,
+                            vcpName: VCPS[vcpId],
+                            orgs: orgsWithVcp,
+                            priorities: priorities.filter(p => p.dependency)
+                        });
+                    }
+                }
+            });
+            
+            // Detect collaboration zones (predefined patterns)
+            const collabPatterns = [
+                { orgs: ['Enablement', 'Product', 'Sales'], label: 'Enablement + Product + Sales' },
+                { orgs: ['Customer Success', 'Professional Services', 'Product'], label: 'CS + Services + Product' },
+                { orgs: ['Sales', 'SDR / Marketing', 'RevOps'], label: 'Sales + SDR/Marketing + RevOps' },
+                { orgs: ['Product Marketing', 'Enablement', 'Sales'], label: 'PMM + Enablement + Sales' }
+            ];
+            
+            collabPatterns.forEach(pattern => {
+                // Check if all orgs in pattern have priorities with overlapping VCPs
+                const orgPriorities = pattern.orgs.map(org => ({
+                    org,
+                    vcps: new Set(state.priorities[org].flatMap(p => p.vcps))
+                }));
+                
+                // Find common VCPs
+                if (orgPriorities.every(op => op.vcps.size > 0)) {
+                    const commonVcps = [...orgPriorities[0].vcps].filter(vcp =>
+                        orgPriorities.every(op => op.vcps.has(vcp))
+                    );
+                    
+                    if (commonVcps.length > 0) {
+                        alignment.collaborationZones.push({
+                            label: pattern.label,
+                            orgs: pattern.orgs,
+                            sharedVcps: commonVcps
+                        });
+                    }
+                }
+            });
+            
+            return alignment;
+        }
+        
+        function updateAlignmentView() {
+            const alignment = calculateAlignment();
+            
+            // Update alerts
+            renderAlerts(alignment);
+            
+            // Update views
+            renderVcpView(alignment);
+            renderOrgView(alignment);
+            
+            // Save to storage
+            saveToStorage();
+        }
+        
+        function renderAlerts(alignment) {
+            const panel = document.getElementById('alerts-panel');
+            panel.innerHTML = '';
+            
+            // High alignment alerts
+            alignment.highAlignment.forEach(ha => {
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-high';
+                alert.innerHTML = `
+                    <span class="alert-icon">✨</span>
+                    <div class="alert-content">
+                        <div class="alert-title">High Alignment Detected</div>
+                        <div class="alert-description">
+                            Multiple orgs have mapped priorities with dependencies to <strong>VCP ${ha.vcpId}</strong>: ${VCPS[ha.vcpId].substring(0, 60)}...
+                        </div>
+                        <div class="alert-orgs">
+                            ${ha.orgs.map(org => `<span class="alert-org-tag">${org}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+                panel.appendChild(alert);
+            });
+            
+            // Collaboration zone alerts
+            alignment.collaborationZones.forEach(cz => {
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-collab';
+                alert.innerHTML = `
+                    <span class="alert-icon">🤝</span>
+                    <div class="alert-content">
+                        <div class="alert-title">Collaboration Opportunity</div>
+                        <div class="alert-description">
+                            <strong>${cz.label}</strong> share alignment on VCP${cz.sharedVcps.length > 1 ? 's' : ''} ${cz.sharedVcps.join(', ')}. Consider joint workflows or SOPs.
+                        </div>
+                        <div class="alert-orgs">
+                            ${cz.orgs.map(org => `<span class="alert-org-tag">${org}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+                panel.appendChild(alert);
+            });
+            
+            if (alignment.highAlignment.length === 0 && alignment.collaborationZones.length === 0) {
+                panel.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.875rem;">
+                        Enter priorities to see alignment opportunities
+                    </div>
+                `;
+            }
+        }
+        
+        function renderVcpView(alignment) {
+            const view = document.getElementById('vcp-view');
+            view.innerHTML = '';
+            
+            let hasContent = false;
+            
+            Object.entries(alignment.byVcp).forEach(([vcpId, priorities]) => {
+                if (priorities.length > 0) {
+                    hasContent = true;
+                    const group = document.createElement('div');
+                    group.className = 'vcp-group';
+                    group.dataset.vcp = vcpId;
+                    group.innerHTML = `
+                        <div class="vcp-group-header">
+                            <div class="vcp-group-indicator"></div>
+                            <div class="vcp-group-title">VCP ${vcpId}: ${VCPS[vcpId]}</div>
+                            <div class="vcp-group-count">${priorities.length} priorities</div>
+                        </div>
+                        <div class="vcp-group-items">
+                            ${priorities.map(p => `
+                                <div class="priority-item">
+                                    <span class="priority-org-badge">${p.org}</span>
+                                    <div class="priority-details">
+                                        <div class="priority-name">${escapeHtml(p.name)}</div>
+                                        ${p.description ? `<div class="priority-desc">${escapeHtml(p.description)}</div>` : ''}
+                                        ${p.dependency ? `
+                                            <div class="priority-tags">
+                                                <span class="dependency-tag ${p.dependency}">${p.dependency}</span>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    view.appendChild(group);
+                }
+            });
+            
+            if (!hasContent) {
+                view.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div class="empty-state-title">No priorities mapped yet</div>
+                        <div class="empty-state-desc">Enter priorities and map them to VCPs to see alignment</div>
+                    </div>
+                `;
+            }
+        }
+        
+        function renderOrgView(alignment) {
+            const view = document.getElementById('org-view');
+            view.innerHTML = '';
+            
+            let hasContent = false;
+            
+            Object.entries(alignment.byOrg).forEach(([org, priorities]) => {
+                if (priorities.length > 0 && priorities.some(p => p.name)) {
+                    hasContent = true;
+                    const allVcps = [...new Set(priorities.flatMap(p => p.vcps))].sort();
+                    
+                    const group = document.createElement('div');
+                    group.className = 'org-group';
+                    group.innerHTML = `
+                        <div class="org-group-header">
+                            <div class="org-group-name">${org}</div>
+                            <div class="vcp-badges">
+                                ${allVcps.map(v => `<div class="vcp-mini-badge" data-vcp="${v}" title="VCP ${v}"></div>`).join('')}
+                            </div>
+                        </div>
+                        <div class="org-group-items">
+                            ${priorities.filter(p => p.name).map(p => `
+                                <div class="priority-item">
+                                    <div class="priority-details">
+                                        <div class="priority-name">${escapeHtml(p.name)}</div>
+                                        ${p.description ? `<div class="priority-desc">${escapeHtml(p.description)}</div>` : ''}
+                                        <div class="priority-tags">
+                                            ${p.vcps.map(v => `
+                                                <span class="dependency-tag" style="background: var(--vcp-${v}-soft); color: var(--vcp-${v});">VCP ${v}</span>
+                                            `).join('')}
+                                            ${p.dependency ? `<span class="dependency-tag ${p.dependency}">${p.dependency}</span>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    view.appendChild(group);
+                }
+            });
+            
+            if (!hasContent) {
+                view.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div class="empty-state-title">No priorities entered yet</div>
+                        <div class="empty-state-desc">Select an org and add priorities to see alignment</div>
+                    </div>
+                `;
+            }
+        }
+        
+        // =====================================================
+        // EVENT HANDLERS
+        // =====================================================
+        
+        function setupEventListeners() {
+            // Org tab switching
+            document.querySelectorAll('.org-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.org-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    state.currentOrg = tab.dataset.org;
+                    
+                    document.querySelectorAll('.priority-form').forEach(f => f.classList.remove('active'));
+                    document.querySelector(`.priority-form[data-org="${state.currentOrg}"]`).classList.add('active');
+                });
+            });
+            
+            // View toggle
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    state.currentView = btn.dataset.view;
+                    
+                    document.getElementById('vcp-view').classList.toggle('active', state.currentView === 'vcp');
+                    document.getElementById('org-view').classList.toggle('active', state.currentView === 'org');
+                });
+            });
+        }
+        
+        function addPriority(org) {
+            if (state.priorities[org].length >= 5) return;
+            
+            state.priorities[org].push({
+                id: Date.now(),
+                name: '',
+                description: '',
+                vcps: [],
+                dependency: ''
+            });
+            
+            renderOrgPriorities(org);
+            updateAlignmentView();
+        }
+        
+        function removePriority(org, index) {
+            state.priorities[org].splice(index, 1);
+            renderOrgPriorities(org);
+            updateAlignmentView();
+        }
+        
+        function updatePriority(org, index, field, value) {
+            state.priorities[org][index][field] = value;
+            updateAlignmentView();
+        }
+        
+        function toggleVcp(org, index, vcpId) {
+            const priority = state.priorities[org][index];
+            vcpId = parseInt(vcpId);
+            
+            if (priority.vcps.includes(vcpId)) {
+                priority.vcps = priority.vcps.filter(v => v !== vcpId);
+            } else {
+                priority.vcps.push(vcpId);
+            }
+            
+            updateAlignmentView();
+        }
+        
+        // =====================================================
+        // STORAGE (localStorage for persistence)
+        // =====================================================
+        
+        function saveToStorage() {
+            try {
+                localStorage.setItem('gtm-alignment-data', JSON.stringify(state.priorities));
+            } catch (e) {
+                console.log('Unable to save to localStorage');
+            }
+        }
+        
+        function loadFromStorage() {
+            try {
+                const saved = localStorage.getItem('gtm-alignment-data');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    // Merge with existing structure
+                    ORGS.forEach(org => {
+                        if (parsed[org]) {
+                            state.priorities[org] = parsed[org];
+                        }
+                    });
+                    renderPriorityForms();
+                    updateAlignmentView();
+                }
+            } catch (e) {
+                console.log('Unable to load from localStorage');
+            }
+        }
+        
+        // =====================================================
+        // EXPORT FUNCTION
+        // =====================================================
+        
+        function exportData() {
+            const alignment = calculateAlignment();
+            const exportObj = {
+                exportDate: new Date().toISOString(),
+                priorities: state.priorities,
+                alignment: {
+                    highAlignment: alignment.highAlignment,
+                    collaborationZones: alignment.collaborationZones
+                }
+            };
+            
+            const dataStr = JSON.stringify(exportObj, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+            
+            const link = document.createElement('a');
+            link.setAttribute('href', dataUri);
+            link.setAttribute('download', `gtm-alignment-${new Date().toISOString().split('T')[0]}.json`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // =====================================================
+        // UTILITY FUNCTIONS
+        // =====================================================
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
